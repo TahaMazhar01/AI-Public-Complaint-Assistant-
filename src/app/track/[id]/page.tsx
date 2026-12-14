@@ -1,7 +1,8 @@
-import { ArrowLeft, Layers, MapPin } from "lucide-react";
+import { ArrowLeft, Check, Layers, MapPin } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import Masthead from "@/components/Masthead";
+import SiteFooter from "@/components/SiteFooter";
 import Timeline from "@/components/Timeline";
 import { HazardChips, PriorityBadge, StatusPill } from "@/components/ui";
 import { fmt } from "@/lib/i18n";
@@ -12,6 +13,14 @@ import { getComplaint, getEvents, listComplaints } from "@/lib/store";
 import { slaCountdown, slaProgress } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({ params }: PageProps<"/track/[id]">) {
+  const { id } = await params;
+  const c = await getComplaint(decodeURIComponent(id));
+  return { title: c ? c.tracking_id : "Not found" };
+}
+
+const STEPS = ["routed", "acknowledged", "in_progress", "resolved"] as const;
 
 export default async function TrackDetail({ params }: PageProps<"/track/[id]">) {
   const { id } = await params;
@@ -42,8 +51,8 @@ export default async function TrackDetail({ params }: PageProps<"/track/[id]">) 
           href="/track"
           className="type-eyebrow text-ink-faint hover:text-ink inline-flex items-center gap-2 transition-colors"
         >
-          <ArrowLeft className="size-3" />
-          {t.track.allComplaints}
+          <ArrowLeft className="size-3 rtl:rotate-180" />
+          {t.portal.case.trackAnother}
         </Link>
 
         {/* ── case header ── */}
@@ -73,6 +82,33 @@ export default async function TrackDetail({ params }: PageProps<"/track/[id]">) 
             </span>
             <span>{detectedLabel(complaint.detected_language, t)}</span>
           </p>
+        </div>
+
+        {/* ── where it stands, in four plain steps ── */}
+        <div className="rule-b py-6">
+          <h2 className="type-eyebrow text-ink-faint mb-4">{t.portal.case.stepsEyebrow}</h2>
+          {complaint.status === "rejected" ? (
+            <p className="type-body text-ink-muted">{t.portal.case.rejected}</p>
+          ) : (
+            <ol className="grid grid-cols-4 gap-2">
+              {STEPS.map((s, i) => {
+                const reached = Math.max(0, STEPS.indexOf(complaint.status as (typeof STEPS)[number]));
+                const done = i <= reached;
+                const current = i === reached;
+                return (
+                  <li key={s} className="min-w-0">
+                    <div className={`h-1.5 ${done ? (complaint.status === "resolved" ? "bg-resolved" : "bg-ink") : "bg-paper-sunk"}`} />
+                    <div
+                      className={`type-meta mt-2 flex items-center gap-1.5 ${current ? "text-ink font-semibold" : done ? "text-ink-muted" : "text-ink-faint"}`}
+                    >
+                      {done && <Check className="size-3 shrink-0" />}
+                      <span className="truncate">{t.portal.case.steps[s]}</span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+          )}
         </div>
 
         {/* ── SLA ── */}
@@ -198,34 +234,17 @@ export default async function TrackDetail({ params }: PageProps<"/track/[id]">) 
                   <div className="flex items-start gap-2.5">
                     <Layers className="text-signal mt-0.5 size-4 shrink-0" />
                     <p className="type-body">
-                      <strong className="font-semibold">
-                        {fmt(t.track.otherReports, { n: cluster.length })}
-                      </strong>{" "}
-                      {t.track.joinedToCase}
+                      {fmt(t.portal.case.othersCount, { n: cluster.length })}
                     </p>
                   </div>
-                  <ul className="mt-3 space-y-1.5">
-                    {cluster.slice(0, 6).map((c) => (
-                      <li key={c.id}>
-                        <Link
-                          href={`/track/${c.tracking_id}`}
-                          className="type-meta text-ink-muted hover:text-ink transition-colors"
-                        >
-                          {c.tracking_id} ·{" "}
-                          {new Date(c.created_at).toLocaleDateString("en-GB", {
-                            day: "2-digit",
-                            month: "short",
-                          })}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
                 </div>
               </section>
             )}
           </aside>
         </div>
       </main>
+
+      <SiteFooter />
     </div>
   );
 }

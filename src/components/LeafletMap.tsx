@@ -7,7 +7,8 @@ import { useMemo, useState } from "react";
 import { fmt } from "@/lib/i18n";
 import { CITY, DEPARTMENTS } from "@/lib/taxonomy";
 import { useI18n } from "./LocaleProvider";
-import type { Complaint, Priority } from "@/lib/types";
+import type { Priority } from "@/lib/types";
+import type { MapPin } from "@/lib/pins";
 import { shortAgo } from "@/lib/utils";
 
 /* ============================================================
@@ -27,7 +28,15 @@ const PRIORITY_HEX: Record<Priority, string> = {
   P4: "#6B7668",
 };
 
-export default function LeafletMap({ complaints }: { complaints: Complaint[] }) {
+export default function LeafletMap({
+  complaints,
+  linkBase,
+}: {
+  complaints: MapPin[];
+  /** Where a pin links to, e.g. /admin/cases. Null on the public map,
+      where pins carry no tracking number and open nothing. */
+  linkBase: string | null;
+}) {
   const { t } = useI18n();
   const [filter, setFilter] = useState<Priority | "all">("all");
 
@@ -80,7 +89,11 @@ export default function LeafletMap({ complaints }: { complaints: Complaint[] }) 
               }}
             >
               <Popup closeButton={false} maxWidth={280}>
-                <div className="type-meta text-ink-faint">{c.tracking_id}</div>
+                {c.tracking_id && (
+                  <div className="type-meta text-ink-faint" dir="ltr">
+                    {c.tracking_id}
+                  </div>
+                )}
                 <div className="type-h3 text-ink mt-1">{c.title}</div>
                 <div className="type-meta text-ink-muted mt-1.5">
                   {t.category[c.category]} · {DEPARTMENTS[c.department_id].shortName} ·{" "}
@@ -91,12 +104,14 @@ export default function LeafletMap({ complaints }: { complaints: Complaint[] }) 
                     {fmt(t.map.corroborating, { n: c.duplicate_count })}
                   </div>
                 )}
+                {linkBase && c.tracking_id && (
                 <Link
-                  href={`/track/${c.tracking_id}`}
+                  href={`${linkBase}/${c.tracking_id}`}
                   className="type-eyebrow border-rule text-ink-muted hover:border-ink hover:text-ink mt-2.5 inline-block border px-2 py-1 transition-colors"
                 >
                   {t.map.openCase}
                 </Link>
+                )}
               </Popup>
             </CircleMarker>
           );

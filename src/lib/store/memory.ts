@@ -10,6 +10,7 @@ import {
   DUPLICATE_MIN_SIMILARITY,
   DUPLICATE_RADIUS_M,
   OPEN_STATUSES,
+  clusterNote,
   computeStats,
   jaccard,
   tokenise,
@@ -137,8 +138,30 @@ export async function updateStatus(
     message: note,
     meta: null,
   });
+
+  // Officers work the parent of a cluster. Every citizen whose report was
+  // merged into it holds their own tracking number, and that number has to
+  // move with the case, or a fixed drain stays "routed" for eight people.
+  if (c.is_cluster_parent && c.cluster_id) {
+    for (const m of store.complaints) {
+      if (m.cluster_id !== c.cluster_id || m.id === c.id) continue;
+      m.status = status;
+      m.updated_at = c.updated_at;
+      if (status === "resolved") m.resolved_at = c.updated_at;
+      store.events.push({
+        id: `${m.id}-ev-${Date.now()}`,
+        complaint_id: m.id,
+        created_at: c.updated_at,
+        kind: status === "resolved" ? "resolved" : "status_changed",
+        actor: "officer",
+        message: clusterNote(c.tracking_id, note),
+        meta: null,
+      });
+    }
+  }
   return c;
 }
+
 
 /* Mirrors the Postgres path: category identity, physical proximity, and
    token overlap must all agree before two reports are the same case. */

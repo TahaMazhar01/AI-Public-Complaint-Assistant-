@@ -3,7 +3,7 @@
 import { Check, Loader2 } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useTransition, useState } from "react";
-import { changeStatus } from "@/app/console/actions";
+import { changeStatus } from "@/app/admin/actions";
 import { useI18n } from "./LocaleProvider";
 import type { ComplaintStatus } from "@/lib/types";
 import { cn } from "@/lib/utils";

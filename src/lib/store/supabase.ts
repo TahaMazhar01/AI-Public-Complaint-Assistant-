@@ -10,6 +10,7 @@ import {
   DUPLICATE_MIN_SIMILARITY,
   DUPLICATE_RADIUS_M,
   OPEN_STATUSES,
+  clusterNote,
   computeStats,
   jaccard,
   tokenise,
@@ -200,7 +201,34 @@ export async function updateStatus(
     message: note,
   });
 
-  return asComplaint(data);
+  // Merged reports follow the case they were merged into: each of those
+  // citizens holds a tracking number that must show the same progress.
+  const parent = asComplaint(data);
+  if (parent.is_cluster_parent && parent.cluster_id) {
+    const { data: members, error: mErr } = await db
+      .from("complaints")
+      .update({
+        status,
+        updated_at: now,
+        ...(status === "resolved" ? { resolved_at: now } : {}),
+      })
+      .eq("cluster_id", parent.cluster_id)
+      .neq("id", id)
+      .select("id");
+    if (mErr) throw new Error(`updateStatus (cluster): ${mErr.message}`);
+    if (members?.length) {
+      await db.from("complaint_events").insert(
+        members.map((m) => ({
+          complaint_id: m.id,
+          kind: status === "resolved" ? "resolved" : "status_changed",
+          actor: "officer",
+          message: clusterNote(parent.tracking_id, note),
+        })),
+      );
+    }
+  }
+
+  return parent;
 }
 
 export async function findDuplicates(

@@ -1,3 +1,4 @@
+import { portalZh } from "./portal";
 import type { Dictionary } from "./en";
 
 /* 中文（简体）— Simplified Chinese. Same rule as every other locale:
@@ -345,4 +346,6 @@ export const zh: Dictionary = {
     pta: "公共交通、线路违规、超额收费",
     rescue1122: "危及生命的紧急情况",
   },
+
+  portal: portalZh,
 };

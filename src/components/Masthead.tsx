@@ -2,10 +2,17 @@ import Link from "next/link";
 import { getI18n } from "@/lib/i18n/server";
 import LanguageSwitcher from "./LanguageSwitcher";
 
-/* The citizen surface header. The authority console has its own,
-   inverted, because the two surfaces are never meant to be confused. */
+/* The citizen surface header. Staff have their own, inverted, behind a
+   sign-in, because the two surfaces are never meant to be confused.
+   Nothing here leads to the staff side; that lives in the footer. */
 export default async function Masthead() {
   const { t } = await getI18n();
+  const nav = [
+    { href: "/", label: t.portal.nav.report },
+    { href: "/track", label: t.portal.nav.myComplaint },
+    { href: "/map", label: t.portal.nav.map },
+    { href: "/help", label: t.portal.nav.help },
+  ];
 
   return (
     <header className="rule-b bg-paper/85 sticky top-0 z-40 backdrop-blur-sm">
@@ -23,16 +30,12 @@ export default async function Masthead() {
           </span>
         </Link>
 
-        <nav className="type-action text-ink-muted hidden items-center gap-10 text-[1.05rem] sm:flex">
-          <Link href="/track" className="hover:text-ink transition-colors">
-            {t.nav.track}
-          </Link>
-          <Link href="/map" className="hover:text-ink transition-colors">
-            {t.nav.map}
-          </Link>
-          <Link href="/console" className="hover:text-ink transition-colors">
-            {t.nav.authority}
-          </Link>
+        <nav className="type-action text-ink-muted hidden items-center gap-8 text-[1.05rem] md:flex">
+          {nav.map((n) => (
+            <Link key={n.href} href={n.href} className="hover:text-ink transition-colors">
+              {n.label}
+            </Link>
+          ))}
         </nav>
 
         <div className="flex items-center gap-4">
@@ -43,6 +46,16 @@ export default async function Masthead() {
           <LanguageSwitcher />
         </div>
       </div>
+
+      {/* On a phone, which is how most complaints arrive, the links stay
+          visible as a strip rather than hiding behind a menu icon. */}
+      <nav className="rule-t type-action text-ink-muted flex gap-6 overflow-x-auto px-5 py-2.5 text-[0.95rem] md:hidden">
+        {nav.map((n) => (
+          <Link key={n.href} href={n.href} className="hover:text-ink shrink-0 transition-colors">
+            {n.label}
+          </Link>
+        ))}
+      </nav>
     </header>
   );
 }

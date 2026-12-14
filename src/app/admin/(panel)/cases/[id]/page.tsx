@@ -13,7 +13,13 @@ import { slaCountdown, slaProgress } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
 
-export default async function ConsoleCase({ params }: PageProps<"/console/[id]">) {
+export async function generateMetadata({ params }: PageProps<"/admin/cases/[id]">) {
+  const { id } = await params;
+  const c = await getComplaint(decodeURIComponent(id));
+  return { title: c ? c.tracking_id : "Not found" };
+}
+
+export default async function ConsoleCase({ params }: PageProps<"/admin/cases/[id]">) {
   const { id } = await params;
   const c = await getComplaint(decodeURIComponent(id));
   if (!c) notFound();
@@ -37,7 +43,7 @@ export default async function ConsoleCase({ params }: PageProps<"/console/[id]">
   return (
     <main className="mx-auto w-full max-w-[1400px] flex-1 px-5 py-7 sm:px-7">
       <Link
-        href="/console"
+        href="/admin/queue"
         className="type-eyebrow text-console-faint hover:text-console-ink inline-flex items-center gap-2 transition-colors"
       >
         <ArrowLeft className="size-3" />
@@ -199,7 +205,7 @@ export default async function ConsoleCase({ params }: PageProps<"/console/[id]">
                 {cluster.slice(0, 8).map((x) => (
                   <li key={x.id}>
                     <Link
-                      href={`/console/${x.tracking_id}`}
+                      href={`/admin/cases/${x.tracking_id}`}
                       className="hover:bg-console-raised block px-3 py-2.5 transition-colors"
                     >
                       <div className="type-meta text-console-muted">{x.tracking_id}</div>

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import type { Complaint } from "@/lib/types";
+import type { MapPin } from "@/lib/pins";
 
 /* Leaflet reads `window` at module scope, so the map itself must never
    be rendered on the server. This wrapper is the only reason it exists. */
@@ -14,6 +14,12 @@ const LeafletMap = dynamic(() => import("./LeafletMap"), {
   ),
 });
 
-export default function LiveMap({ complaints }: { complaints: Complaint[] }) {
-  return <LeafletMap complaints={complaints} />;
+export default function LiveMap({
+  pins,
+  linkBase = null,
+}: {
+  pins: MapPin[];
+  linkBase?: string | null;
+}) {
+  return <LeafletMap complaints={pins} linkBase={linkBase} />;
 }

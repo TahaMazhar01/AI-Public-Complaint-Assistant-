@@ -1,3 +1,4 @@
+import { portalUr } from "./portal";
 import type { Dictionary } from "./en";
 
 /* اردو — right-to-left, Nastaliq. Nothing here mixes English:
@@ -347,4 +348,6 @@ export const ur: Dictionary = {
     pta: "پبلک ٹرانسپورٹ، روٹ کی خلاف ورزی، زائد کرایہ",
     rescue1122: "جان بچانے کی فوری ہنگامی صورتحال",
   },
+
+  portal: portalUr,
 };

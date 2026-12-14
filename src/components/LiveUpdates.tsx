@@ -145,7 +145,7 @@ export default function LiveUpdates({ dark = true }: { dark?: boolean }) {
           </div>
 
           <Link
-            href={`/console/${latest.trackingId}`}
+            href={`/admin/cases/${latest.trackingId}`}
             className={cn(
               "type-action inline-flex shrink-0 items-center gap-1.5 border px-3 py-2 text-[0.85rem] transition-colors",
               dark

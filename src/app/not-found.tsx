@@ -33,7 +33,7 @@ export default async function NotFound() {
               href="/track"
               className="bg-ink text-paper hover:bg-signal type-action inline-flex h-14 items-center gap-2 px-5 transition-colors"
             >
-              {t.notFound.search}
+              {t.portal.case.trackAnother}
               <ArrowRight className="size-4 rtl:rotate-180" />
             </Link>
             <Link

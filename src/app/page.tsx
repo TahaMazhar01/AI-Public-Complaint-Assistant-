@@ -1,6 +1,6 @@
-import Link from "next/link";
 import IntakeConsole from "@/components/IntakeConsole";
 import Masthead from "@/components/Masthead";
+import SiteFooter from "@/components/SiteFooter";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { DEPARTMENTS } from "@/lib/taxonomy";
@@ -117,14 +117,9 @@ export default async function Home() {
             </div>
             <ul className="flex flex-1 items-center gap-8 overflow-x-auto px-5 py-3">
               {recent.map((c) => (
+                /* No tracking numbers here: a number opens a case with the
+                   citizen's own words in it, and only they should hold it. */
                 <li key={c.id} className="type-meta flex shrink-0 items-center gap-3">
-                  <Link
-                    href={`/track/${c.tracking_id}`}
-                    className="text-ink-faint hover:text-ink transition-colors"
-                    dir="ltr"
-                  >
-                    {c.tracking_id}
-                  </Link>
                   <span className="text-ink">{t.category[c.category]}</span>
                   <span className="text-ink-faint">{c.neighbourhood}</span>
                   <span className={PRIORITY_COLOR[c.priority]} dir="ltr">
@@ -143,6 +138,8 @@ export default async function Home() {
           </div>
         </div>
       </div>
+
+      <SiteFooter />
     </div>
   );
 }
