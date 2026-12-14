@@ -1,3 +1,4 @@
+import { portalEn } from "./portal";
 /* ============================================================
    ENGLISH — the reference dictionary.
    Every other locale is typed against this shape, so a missing
@@ -352,6 +353,8 @@ export const en = {
     pta: "Public transport, route violations, overcharging",
     rescue1122: "Immediate life-safety emergencies",
   },
+
+  portal: portalEn,
 };
 
 export type Dictionary = typeof en;

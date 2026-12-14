@@ -1,5 +1,6 @@
 import { AlertTriangle, Layers, Search } from "lucide-react";
 import Link from "next/link";
+import AdminMetrics from "@/components/admin/AdminMetrics";
 import { fmt } from "@/lib/i18n";
 import { getI18n } from "@/lib/i18n/server";
 import { DEPARTMENTS, PRIORITY_META } from "@/lib/taxonomy";
@@ -8,7 +9,7 @@ import type { Complaint, DepartmentId, Priority } from "@/lib/types";
 import { shortAgo, slaCountdown, slaProgress } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Authority console" };
+export const metadata = { title: "Dispatch queue" };
 
 const PRIORITY_TEXT: Record<Priority, string> = {
   P1: "text-p1",
@@ -31,7 +32,7 @@ const PRIORITY_BG: Record<Priority, string> = {
   P4: "bg-p4",
 };
 
-export default async function Console({ searchParams }: PageProps<"/console">) {
+export default async function Console({ searchParams }: PageProps<"/admin/queue">) {
   const sp = await searchParams;
   const dept = (typeof sp.dept === "string" ? sp.dept : "all") as DepartmentId | "all";
   const view = typeof sp.view === "string" ? sp.view : "open";
@@ -81,18 +82,18 @@ export default async function Console({ searchParams }: PageProps<"/console">) {
       else p.delete(k);
     }
     const s = p.toString();
-    return `/console${s ? `?${s}` : ""}`;
+    return `/admin/queue${s ? `?${s}` : ""}`;
   };
 
   return (
     <main className="mx-auto w-full max-w-[1600px] flex-1 px-5 py-7 sm:px-7">
       {/* The console is dense and visual; the heading is for anyone
           arriving by screen reader, who otherwise gets no page title. */}
-      <h1 className="sr-only">{t.console.heading}</h1>
+      <h1 className="sr-only">{t.portal.admin.nav.queue}</h1>
       {/* ── what needs attention right now ── */}
       {criticalLate.length > 0 && (
         <Link
-          href="/console?view=overdue"
+          href="/admin/queue?view=overdue"
           className="border-p1 bg-p1/10 hover:bg-p1/15 mb-6 flex items-center gap-3 border px-4 py-3.5 transition-colors"
         >
           <AlertTriangle className="text-p1 size-4 shrink-0" />
@@ -109,54 +110,7 @@ export default async function Console({ searchParams }: PageProps<"/console">) {
       )}
 
       {/* ── metrics ── */}
-      <section className="border-console-rule grid grid-cols-2 gap-px border sm:grid-cols-5">
-        {[
-          {
-            label: t.console.openCases,
-            value: stats.open,
-            sub: fmt(t.console.arrivedToday, { n: stats.last24h }),
-          },
-          {
-            label: t.console.critical,
-            value: stats.critical,
-            sub: t.console.awaitingAction,
-            tone: "critical",
-          },
-          {
-            label: t.console.pastDeadline,
-            value: stats.overdue,
-            sub: t.console.slaMissed,
-            tone: "critical",
-          },
-          {
-            label: t.console.resolved,
-            value: `${stats.resolvedPct}%`,
-            sub: fmt(t.console.casesClosed, { n: stats.resolved }),
-            tone: "good",
-          },
-          {
-            label: t.console.medianClose,
-            value: `${stats.medianHours}h`,
-            sub: t.console.reportToFix,
-          },
-        ].map((m) => (
-          <div key={m.label} className="bg-console-raised px-4 py-4">
-            <div className="type-eyebrow text-console-faint">{m.label}</div>
-            <div
-              className={`type-numeral mt-2.5 text-[2.25rem] ${
-                m.tone === "critical" && Number(m.value) > 0
-                  ? "text-p1"
-                  : m.tone === "good"
-                    ? "text-resolved"
-                    : ""
-              }`}
-            >
-              {m.value}
-            </div>
-            <div className="type-meta text-console-faint mt-1.5">{m.sub}</div>
-          </div>
-        ))}
-      </section>
+      <AdminMetrics stats={stats} t={t} />
 
       <div className="mt-7 grid gap-7 lg:grid-cols-[1fr_18rem] lg:gap-8">
         {/* ── queue ── */}
@@ -190,7 +144,7 @@ export default async function Console({ searchParams }: PageProps<"/console">) {
               ))}
             </nav>
 
-            <form action="/console" className="flex items-stretch">
+            <form action="/admin/queue" className="flex items-stretch">
               {view !== "open" && <input type="hidden" name="view" value={view} />}
               {dept !== "all" && <input type="hidden" name="dept" value={dept} />}
               <div className="border-console-rule focus-within:border-console-ink flex h-11 items-center gap-2 border px-3 transition-colors">
@@ -219,7 +173,7 @@ export default async function Console({ searchParams }: PageProps<"/console">) {
               return (
                 <li key={c.id} className="border-console-rule border-b last:border-b-0">
                   <Link
-                    href={`/console/${c.tracking_id}`}
+                    href={`/admin/cases/${c.tracking_id}`}
                     className={`hover:bg-console-raised grid gap-x-4 gap-y-2 border-l-2 px-4 py-4 transition-colors sm:grid-cols-[5.5rem_1fr_9rem_7rem] sm:items-center ${PRIORITY_BORDER[c.priority]}`}
                   >
                     <div className="flex items-center gap-2">

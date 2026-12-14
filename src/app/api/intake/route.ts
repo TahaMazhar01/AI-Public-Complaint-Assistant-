@@ -17,6 +17,7 @@ import {
   nextTrackingId,
 } from "@/lib/store";
 import { uploadPhotos } from "@/lib/storage";
+import { fmt, getDictionary, isLocale } from "@/lib/i18n";
 import type { Complaint, ComplaintEvent, IntakeMode } from "@/lib/types";
 
 export const runtime = "nodejs";
@@ -180,6 +181,18 @@ export async function POST(req: NextRequest) {
           ? await attachToCluster(duplicates[0].complaint_id)
           : null;
 
+        // The model's reason describes the priority it chose. When
+        // corroboration lifts that priority, the stored reason has to say
+        // so too, or the receipt shows "P2 High" above "Medium priority…".
+        const t = getDictionary(isLocale(body.locale) ? body.locale : "en");
+        const priorityReason = escalated
+          ? `${analysis.priority_reason} ${fmt(t.portal.escalatedReason, {
+              p: finalPriority,
+              label: t.priority[finalPriority].label,
+              n: duplicates.length,
+            })}`
+          : analysis.priority_reason;
+
         await emit("deduped", {
           matches: duplicates.length,
           nearest: duplicates[0] ?? null,
@@ -235,7 +248,7 @@ export async function POST(req: NextRequest) {
           category: analysis.category,
           department_id: departmentId,
           priority: finalPriority,
-          priority_reason: analysis.priority_reason,
+          priority_reason: priorityReason,
           hazard_flags: analysis.hazard_flags,
           formal_text: formalText,
           confidence: analysis.confidence,
@@ -255,7 +268,7 @@ export async function POST(req: NextRequest) {
 
         const timeline: ComplaintEvent[] = [
           ev(complaint.id, 0, "received", "citizen", `Report received via ${complaint.intake_mode}.`),
-          ev(complaint.id, 1, "analysed", "awaaz_ai", `${analysis.title}. ${analysis.priority_reason}`),
+          ev(complaint.id, 1, "analysed", "awaaz_ai", `${analysis.title}. ${priorityReason}`),
           ev(complaint.id, 2, "routed", "awaaz_ai", `Routed to ${department.shortName} with a ${finalSla}-hour service deadline.`),
         ];
         if (duplicates.length) {

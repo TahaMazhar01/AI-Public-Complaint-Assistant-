@@ -102,3 +102,9 @@ export function jaccard(a: Set<string>, b: Set<string>): number {
 
 export const DUPLICATE_RADIUS_M = 300;
 export const DUPLICATE_MIN_SIMILARITY = 0.1;
+
+/** The event line a merged report receives when an officer moves the case
+    it was merged into. Shared so both stores word it identically. */
+export function clusterNote(parentTracking: string, note: string): string {
+  return `${note} (Updated on the merged case ${parentTracking}.)`;
+}
